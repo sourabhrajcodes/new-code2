@@ -1,7 +1,14 @@
 import { useEditorStore } from '../store/useEditorStore';
 
+import { useShallow } from 'zustand/react/shallow';
+
 export const Sidebar = () => {
-  const { pages, activePageId, addPage, setActivePage, selectedElementId } = useEditorStore();
+  // ⚡ Bolt: Granular selectors to prevent unnecessary re-renders when other state changes
+  const pages = useEditorStore(useShallow(state => state.pages));
+  const activePageId = useEditorStore(state => state.activePageId);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const addPage = useEditorStore(state => state.addPage);
+  const setActivePage = useEditorStore(state => state.setActivePage);
 
   return (
     <div className="w-64 bg-white border-r flex flex-col h-full shadow-sm">
