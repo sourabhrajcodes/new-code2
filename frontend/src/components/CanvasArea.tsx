@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Stage, Layer, Rect, Text, Transformer } from 'react-konva';
+import { useShallow } from 'zustand/react/shallow';
 import { useEditorStore } from '../store/useEditorStore';
 import type { TextElement, PageElement } from '../types';
 
@@ -10,7 +11,9 @@ interface ElementWrapperProps {
   onChange: (newAttrs: Partial<PageElement>) => void;
 }
 
-const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, onSelect, onChange }) => {
+// ⚡ Bolt: React.memo with custom equality check to prevent O(N) re-renders when a single element updates
+// We must use a custom comparison because onSelect and onChange are re-created on each CanvasArea render
+const ElementWrapper: React.FC<ElementWrapperProps> = React.memo(({ element, isSelected, onSelect, onChange }) => {
   const shapeRef = useRef<any>(null);
   const trRef = useRef<any>(null);
 
@@ -71,10 +74,17 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
 
   // Placeholder for tables
   return null;
-};
+}, (prevProps, nextProps) => {
+  return prevProps.element === nextProps.element && prevProps.isSelected === nextProps.isSelected;
+});
 
 export const CanvasArea = () => {
-  const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();
+  // ⚡ Bolt: Granular selectors to prevent unnecessary re-renders when other state changes
+  const pages = useEditorStore(useShallow(state => state.pages));
+  const activePageId = useEditorStore(state => state.activePageId);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const selectElement = useEditorStore(state => state.selectElement);
+  const updateElement = useEditorStore(state => state.updateElement);
 
   const activePage = pages.find(p => p.id === activePageId) || pages[0];
   const [scale] = useState(1);
