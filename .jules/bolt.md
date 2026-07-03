@@ -1,0 +1,3 @@
+## 2026-07-03 - [Konva Canvas and Zustand Destructuring Bottleneck]
+**Learning:** [Destructuring the entire Zustand state object in a parent component (like `CanvasArea`) causes the parent and all its children to re-render whenever *any* part of the state changes. Furthermore, Konva canvas elements mapped from state can cause O(N) re-renders if the wrapper components aren't memoized with custom comparison functions that ignore recreated inline functions (like `onSelect` and `onChange`).]
+**Action:** [Always use granular selectors for Zustand state (e.g., `useStore(state => state.property)`). Wrap complex list items, especially Konva canvas elements, in `React.memo` with custom comparison functions to prevent O(N) re-renders when a single element updates.]

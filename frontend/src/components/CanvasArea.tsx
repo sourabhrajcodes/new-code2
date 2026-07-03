@@ -10,7 +10,10 @@ interface ElementWrapperProps {
   onChange: (newAttrs: Partial<PageElement>) => void;
 }
 
-const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, onSelect, onChange }) => {
+// ⚡ Bolt Performance Optimization:
+// Wrap ElementWrapper in React.memo to prevent O(N) re-renders.
+// When selecting or dragging one element, other unselected elements should not re-render.
+const ElementWrapper = React.memo<ElementWrapperProps>(({ element, isSelected, onSelect, onChange }) => {
   const shapeRef = useRef<any>(null);
   const trRef = useRef<any>(null);
 
@@ -71,10 +74,25 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
 
   // Placeholder for tables
   return null;
-};
+}, (prevProps, nextProps) => {
+  // ⚡ Bolt Performance Optimization:
+  // Custom comparison function to ensure we don't re-render purely because inline functions
+  // (onSelect, onChange) are recreated. We only care if the element state or selection changes.
+  return (
+    prevProps.isSelected === nextProps.isSelected &&
+    prevProps.element === nextProps.element
+  );
+});
 
 export const CanvasArea = () => {
-  const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();
+  // ⚡ Bolt Performance Optimization:
+  // Use granular selectors for Zustand state instead of destructuring the entire state object.
+  // This prevents the entire CanvasArea from re-rendering when unrelated state changes.
+  const pages = useEditorStore(state => state.pages);
+  const activePageId = useEditorStore(state => state.activePageId);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const selectElement = useEditorStore(state => state.selectElement);
+  const updateElement = useEditorStore(state => state.updateElement);
 
   const activePage = pages.find(p => p.id === activePageId) || pages[0];
   const [scale] = useState(1);
