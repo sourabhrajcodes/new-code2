@@ -73,8 +73,22 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
   return null;
 };
 
+const MemoizedElementWrapper = React.memo(ElementWrapper, (prevProps, nextProps) => {
+  return (
+    prevProps.element === nextProps.element &&
+    prevProps.isSelected === nextProps.isSelected
+  );
+});
+
 export const CanvasArea = () => {
-  const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();
+  // ⚡ Bolt Performance Optimization:
+  // Use granular selectors for Zustand state to prevent unnecessary component re-renders.
+  // Destructuring the entire state object causes the component to re-render whenever ANY state changes.
+  const pages = useEditorStore(state => state.pages);
+  const activePageId = useEditorStore(state => state.activePageId);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const selectElement = useEditorStore(state => state.selectElement);
+  const updateElement = useEditorStore(state => state.updateElement);
 
   const activePage = pages.find(p => p.id === activePageId) || pages[0];
   const [scale] = useState(1);
@@ -110,10 +124,12 @@ export const CanvasArea = () => {
               name="page-background"
             />
             {activePage.elements.map((element) => (
-              <ElementWrapper
+              <MemoizedElementWrapper
                 key={element.id}
                 element={element}
                 isSelected={element.id === selectedElementId}
+                // ⚡ Bolt Performance Optimization:
+                // React.memo with custom comparison ignores these inline closure recreation.
                 onSelect={() => selectElement(element.id)}
                 onChange={(newAttrs) => updateElement(activePage.id, element.id, newAttrs)}
               />
