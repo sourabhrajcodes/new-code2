@@ -73,10 +73,20 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
   return null;
 };
 
-export const CanvasArea = () => {
-  const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();
+// ⚡ Bolt: Memoize ElementWrapper to prevent O(N) re-renders when a single element updates.
+// We only re-render if the element itself changed or its selection state changed.
+// We ignore inline closures like onSelect and onChange by not comparing them.
+const MemoizedElementWrapper = React.memo(ElementWrapper, (prevProps, nextProps) => {
+  return prevProps.element === nextProps.element && prevProps.isSelected === nextProps.isSelected;
+});
 
-  const activePage = pages.find(p => p.id === activePageId) || pages[0];
+export const CanvasArea = () => {
+  // ⚡ Bolt: Use granular selectors to prevent re-renders from unrelated state changes
+  const activePage = useEditorStore(state => state.pages.find(p => p.id === state.activePageId) || state.pages[0]);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const selectElement = useEditorStore(state => state.selectElement);
+  const updateElement = useEditorStore(state => state.updateElement);
+
   const [scale] = useState(1);
 
   const checkDeselect = (e: any) => {
@@ -110,7 +120,7 @@ export const CanvasArea = () => {
               name="page-background"
             />
             {activePage.elements.map((element) => (
-              <ElementWrapper
+              <MemoizedElementWrapper
                 key={element.id}
                 element={element}
                 isSelected={element.id === selectedElementId}

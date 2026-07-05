@@ -1,0 +1,3 @@
+## 2024-05-24 - Zustand Granular Selectors and React.memo in Konva
+**Learning:** Destructuring `useStore` in components wrapping large lists of elements (like Konva canvases) causes unnecessary O(N) re-renders for every state change. Additionally, inline closures like `onSelect`/`onChange` break default `React.memo` unless custom comparison functions are used.
+**Action:** Always use granular selectors for Zustand state (e.g., `useStore(state => state.property)`) or `useShallow`. Wrap complex list items like Konva canvas elements in `React.memo` with custom comparison functions to ignore recreated inline closures, preventing O(N) re-renders when a single element updates.
