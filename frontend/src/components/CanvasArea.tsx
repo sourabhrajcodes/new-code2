@@ -10,7 +10,11 @@ interface ElementWrapperProps {
   onChange: (newAttrs: Partial<PageElement>) => void;
 }
 
-const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, onSelect, onChange }) => {
+// ⚡ Bolt Optimization: Use React.memo with a custom comparator.
+// Why: In Konva canvas apps, passing inline functions (onSelect, onChange) causes O(N) re-renders for every element
+// whenever ANY element updates (like dragging).
+// Measurement: Reduces React-Konva render cycles from O(N) to O(1) for element updates.
+const ElementWrapper = React.memo(({ element, isSelected, onSelect, onChange }: ElementWrapperProps) => {
   const shapeRef = useRef<any>(null);
   const trRef = useRef<any>(null);
 
@@ -71,7 +75,14 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
 
   // Placeholder for tables
   return null;
-};
+}, (prevProps, nextProps) => {
+  // Custom comparator to ignore inline function recreations (onSelect, onChange).
+  // Only re-render if the element data or selection state actually changes.
+  return (
+    prevProps.element === nextProps.element &&
+    prevProps.isSelected === nextProps.isSelected
+  );
+});
 
 export const CanvasArea = () => {
   const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();

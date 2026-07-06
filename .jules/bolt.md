@@ -1,0 +1,3 @@
+## 2024-05-17 - React-Konva Canvas Element Re-renders
+**Learning:** Passing inline functions (like onSelect or onChange) to child components inside a Konva canvas list causes O(N) re-renders when any element is updated (e.g., during dragging), even if only one element changes. This is a significant bottleneck in canvas applications.
+**Action:** Always wrap complex canvas elements in `React.memo` and provide a custom comparison function that ignores inline function recreations, only re-rendering if the specific element's data or selection state actually changes.
