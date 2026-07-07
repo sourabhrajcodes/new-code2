@@ -1,7 +1,16 @@
 import { useEditorStore } from '../store/useEditorStore';
 
 export const Sidebar = () => {
-  const { pages, activePageId, addPage, setActivePage, selectedElementId } = useEditorStore();
+  // ⚡ Bolt Performance Optimization:
+  // Using granular selectors instead of destructuring the entire state object.
+  // This prevents the Sidebar component from unnecessarily re-rendering when other
+  // unrelated state properties (like elements on the active page) change.
+  // Expected Impact: Reduces unnecessary component re-renders.
+  const pages = useEditorStore(state => state.pages);
+  const activePageId = useEditorStore(state => state.activePageId);
+  const addPage = useEditorStore(state => state.addPage);
+  const setActivePage = useEditorStore(state => state.setActivePage);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
 
   return (
     <div className="w-64 bg-white border-r flex flex-col h-full shadow-sm">

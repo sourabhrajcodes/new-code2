@@ -3,7 +3,13 @@ import { useEditorStore } from '../store/useEditorStore';
 import type { TextElement } from '../types';
 
 export const Toolbar = () => {
-  const { addElement, activePageId } = useEditorStore();
+  // ⚡ Bolt Performance Optimization:
+  // Using granular selectors instead of destructuring the entire state object.
+  // This prevents the Toolbar component from unnecessarily re-rendering when other
+  // unrelated state properties change.
+  // Expected Impact: Reduces unnecessary component re-renders.
+  const addElement = useEditorStore(state => state.addElement);
+  const activePageId = useEditorStore(state => state.activePageId);
 
   const handleAddText = () => {
     if (!activePageId) return;

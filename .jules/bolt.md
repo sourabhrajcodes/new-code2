@@ -1,0 +1,3 @@
+## 2025-02-18 - Zustand Granular Selectors & React.memo
+**Learning:** Destructuring entire Zustand state objects (e.g. `const { a, b } = useStore()`) causes components to re-render whenever ANY state property changes, acting as an anti-pattern. Further, large list items with inline closures in rendering logic (like `CanvasArea` rendering `ElementWrapper`s) caused O(N) re-renders for every single update (e.g., dragging).
+**Action:** Always use granular selectors (`useStore(state => state.property)`) for Zustand. Wrap large mapped components (especially Konva list items) in `React.memo` using custom comparison functions to explicitly ignore recreated closures like `onSelect` or `onChange`.
