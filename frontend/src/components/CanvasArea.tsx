@@ -10,7 +10,12 @@ interface ElementWrapperProps {
   onChange: (newAttrs: Partial<PageElement>) => void;
 }
 
-const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, onSelect, onChange }) => {
+// ⚡ Bolt Performance Optimization:
+// Wrapping ElementWrapper in React.memo to prevent O(N) re-renders.
+// The custom comparison function ignores newly created inline closures (onSelect, onChange)
+// and only re-renders when the actual data (element) or selection state changes.
+// Expected Impact: Significant reduction in re-renders when a single element is modified, scaled O(1) instead of O(N).
+const ElementWrapper: React.FC<ElementWrapperProps> = React.memo(({ element, isSelected, onSelect, onChange }) => {
   const shapeRef = useRef<any>(null);
   const trRef = useRef<any>(null);
 
@@ -71,10 +76,24 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
 
   // Placeholder for tables
   return null;
-};
+}, (prevProps, nextProps) => {
+  return (
+    prevProps.element === nextProps.element &&
+    prevProps.isSelected === nextProps.isSelected
+  );
+});
 
 export const CanvasArea = () => {
-  const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();
+  // ⚡ Bolt Performance Optimization:
+  // Using granular selectors instead of destructuring the entire state object.
+  // This prevents the CanvasArea component from unnecessarily re-rendering when other
+  // unrelated state properties change.
+  // Expected Impact: Reduces unnecessary component re-renders.
+  const pages = useEditorStore(state => state.pages);
+  const activePageId = useEditorStore(state => state.activePageId);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const selectElement = useEditorStore(state => state.selectElement);
+  const updateElement = useEditorStore(state => state.updateElement);
 
   const activePage = pages.find(p => p.id === activePageId) || pages[0];
   const [scale] = useState(1);
