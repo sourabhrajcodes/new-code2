@@ -10,7 +10,9 @@ interface ElementWrapperProps {
   onChange: (newAttrs: Partial<PageElement>) => void;
 }
 
-const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, onSelect, onChange }) => {
+// Memoize ElementWrapper to prevent O(N) re-renders when a single element updates.
+// We ignore onSelect and onChange in the comparison because they are inline closures recreated every render.
+const ElementWrapper = React.memo<ElementWrapperProps>(({ element, isSelected, onSelect, onChange }) => {
   const shapeRef = useRef<any>(null);
   const trRef = useRef<any>(null);
 
@@ -71,12 +73,18 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
 
   // Placeholder for tables
   return null;
-};
+}, (prevProps, nextProps) => {
+  // Only re-render if the element data changes or its selection state changes
+  return prevProps.element === nextProps.element && prevProps.isSelected === nextProps.isSelected;
+});
 
 export const CanvasArea = () => {
-  const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();
+  // Use granular selectors to prevent unnecessary component re-renders
+  const activePage = useEditorStore(state => state.pages.find(p => p.id === state.activePageId) || state.pages[0]);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const selectElement = useEditorStore(state => state.selectElement);
+  const updateElement = useEditorStore(state => state.updateElement);
 
-  const activePage = pages.find(p => p.id === activePageId) || pages[0];
   const [scale] = useState(1);
 
   const checkDeselect = (e: any) => {
