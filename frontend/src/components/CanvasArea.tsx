@@ -10,7 +10,10 @@ interface ElementWrapperProps {
   onChange: (newAttrs: Partial<PageElement>) => void;
 }
 
-const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, onSelect, onChange }) => {
+// ⚡ Bolt: Memoize ElementWrapper to prevent O(N) re-renders.
+// The custom comparison function ignores recreated inline closures (onSelect, onChange)
+// so elements only re-render if their own data or selection state changes.
+const ElementWrapper = React.memo(({ element, isSelected, onSelect, onChange }: ElementWrapperProps) => {
   const shapeRef = useRef<any>(null);
   const trRef = useRef<any>(null);
 
@@ -71,10 +74,20 @@ const ElementWrapper: React.FC<ElementWrapperProps> = ({ element, isSelected, on
 
   // Placeholder for tables
   return null;
-};
+}, (prevProps, nextProps) => {
+  return (
+    prevProps.element === nextProps.element &&
+    prevProps.isSelected === nextProps.isSelected
+  );
+});
 
 export const CanvasArea = () => {
-  const { pages, activePageId, selectedElementId, selectElement, updateElement } = useEditorStore();
+  // ⚡ Bolt: Use granular selectors to prevent unnecessary re-renders when unrelated state changes
+  const pages = useEditorStore(state => state.pages);
+  const activePageId = useEditorStore(state => state.activePageId);
+  const selectedElementId = useEditorStore(state => state.selectedElementId);
+  const selectElement = useEditorStore(state => state.selectElement);
+  const updateElement = useEditorStore(state => state.updateElement);
 
   const activePage = pages.find(p => p.id === activePageId) || pages[0];
   const [scale] = useState(1);

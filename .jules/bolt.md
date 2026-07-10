@@ -1,0 +1,3 @@
+## 2024-05-18 - [Optimizing Zustand and Canvas Renders]
+**Learning:** Destructuring `useStore()` in React components causes the component to re-render whenever *any* state in the store changes, which can be devastating for a heavy component like `CanvasArea`. Furthermore, rendering Konva items inline creates new closure functions (like `onSelect` and `onChange`) on every render, defeating standard `React.memo` if they are passed down as props.
+**Action:** Always use granular selectors for Zustand state (e.g. `useStore(state => state.property)`). When wrapping Konva canvas items in `React.memo`, provide a custom comparison function that ignores the recreated closures, focusing only on the underlying item data and selection state to avoid O(N) re-renders.
